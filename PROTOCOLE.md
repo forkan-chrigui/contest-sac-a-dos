@@ -107,13 +107,16 @@ L'algorithme s'arrête dès que `evaluations >= max_evals`. Le champ `evaluation
 
 ## 9. Indicateurs de performance
 
-Définis avec Nesrine (M6), calculés par instance puis par famille :
+| Indicateur | Formule ou définition | Lecture |
+|---|---|---|
+| Écart à l'optimum (`gap_pct`) | `100 × (optimum − best_gain) / optimum` | 0 % = optimum trouvé. Plus il est petit, mieux c'est |
+| Écart moyen | Moyenne de `gap_pct` sur les exécutions d'une instance, puis d'une famille | Qualité moyenne de l'algorithme |
+| Écart-type | Dispersion de `gap_pct` entre les répétitions | Petit = régulier, grand = instable |
+| Meilleur résultat | Plus petit `gap_pct` obtenu | Meilleur cas |
+| Nombre d'optimums | Nombre d'exécutions avec `is_optimal = 1` | Fréquence à laquelle l'optimum est atteint |
+| Temps moyen jusqu'à la meilleure solution | Moyenne de `time_to_best_s` | Indicateur secondaire |
 
-- écart relatif moyen à l'optimum (`gap_pct`) et son écart-type ;
-- meilleur résultat obtenu ;
-- nombre d'optimums trouvés (`is_optimal`) ;
-- temps moyen jusqu'à la meilleure solution (`time_to_best_s`) ;
-- courbes de convergence à partir des fichiers `history`.
+**Exemple.** Si l'optimum est 1000 et que l'algorithme trouve 990, alors `gap_pct = 100 × (1000 − 990) / 1000 = 1 %`.
 
 ## 10. Reproductibilité et contrôles
 
