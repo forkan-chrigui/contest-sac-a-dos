@@ -35,6 +35,18 @@ def test_read_instance(tmp_path):
     assert np.array_equal(inst.w, [5, 4, 3])
 
 
+def test_read_instance_ignores_empty_lines(tmp_path):
+    file = tmp_path / "test_empty.kp"
+    file.write_text("\n3\n7\n\n10 5\n8 4\n4 3\n")
+
+    inst = read_instance(file)
+
+    assert inst.n == 3
+    assert inst.c == 7
+    assert np.array_equal(inst.p, [10, 8, 4])
+    assert np.array_equal(inst.w, [5, 4, 3])
+
+
 def test_total_weight():
     inst = create_instance()
     x = np.array([1, 0, 1], dtype=np.int8)
