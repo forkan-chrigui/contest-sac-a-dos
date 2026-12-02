@@ -1,0 +1,6 @@
+instance,n,capacity,optimum,method,pykp_status,pykp_time_s,dp_time_s
+StronglyCorrelated_n00100_R01000_s000,100,29017,35617,dp,timeout,10.144,0.007
+StronglyCorrelated_n00100_R01000_s001,100,25391,32291,dp,timeout,10.027,0.012
+StronglyCorrelated_n00100_R01000_s002,100,27381,34181,dp,timeout,10.045,0.006
+SubsetSum_n00100_R01000_s000,100,29017,29017,dp,timeout,10.015,0.012
+SubsetSum_n00100_R01000_s001,100,25391,25391,dp,timeout,10.027,0.007
