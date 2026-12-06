@@ -3,6 +3,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.figures import ecrire_figures
+
 COLONNES = [
     "team", "algorithm", "variant", "family", "instance", "n",
     "run_id", "seed", "start_id", "params", "best_gain", "optimum",
@@ -163,6 +165,7 @@ def main():
     fam = par_famille(res)
     clas = classement(res)
     ecrire_tableaux(res, fam, clas, args.out)
+    ecrire_figures(df, args.out)
 
     print("\n== Par instance ==")
     print(res.round(ARRONDI).to_string(index=False))
@@ -170,7 +173,7 @@ def main():
     print(fam.round(ARRONDI).to_string(index=False))
     print("\n== Classement général ==")
     print(clas.round(ARRONDI).to_string())
-    print(f"\nTableaux écrits dans {args.out}")
+    print(f"\nTableaux et figures écrits dans {args.out}")
 
 
 if __name__ == "__main__":
