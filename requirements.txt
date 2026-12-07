@@ -1,3 +1,5 @@
 numpy
 pytest
 pykp
+pandas
+matplotlib
