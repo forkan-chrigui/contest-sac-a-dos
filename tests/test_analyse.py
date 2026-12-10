@@ -1,8 +1,15 @@
 import pandas as pd
-
 import pytest
 
-from src.analyse import charger_resultats, classement, controler, par_instance
+from src.analyse import (
+    charger_resultats,
+    classement,
+    controler,
+    ecrire_tableaux,
+    en_markdown,
+    par_famille,
+    par_instance,
+)
 
 
 def faux_df(algo, gaps, optimums, temps, instance="i1"):
@@ -55,6 +62,8 @@ def test_rang_moyen_instances_opposees():
     ], ignore_index=True)
     clas = classement(par_instance(df))
     assert clas["rang_moyen"].tolist() == [1.5, 1.5]
+
+
 def df_controle(algo="greedy_ratio", **changes):
     df = pd.DataFrame({
         "algorithm": [algo] * 3,
@@ -109,3 +118,21 @@ def test_colonnes_manquantes(tmp_path):
     with pytest.raises(SystemExit) as erreur:
         charger_resultats(tmp_path)
     assert "Colonnes manquantes" in str(erreur.value)
+
+
+def test_en_markdown():
+    df = pd.DataFrame({"a": [1, 2], "b": ["x", "y"]})
+    assert en_markdown(df) == "| a | b |\n|---|---|\n| 1 | x |\n| 2 | y |"
+
+
+def test_ecrire_tableaux(tmp_path):
+    df = pd.concat([
+        faux_df("A", [0, 2, 4], [1, 0, 0], [0.1, 0.2, 0.3]),
+        faux_df("B", [0, 1, 2], [1, 0, 0], [0.1, 0.2, 0.3]),
+    ], ignore_index=True)
+    res = par_instance(df)
+    ecrire_tableaux(res, par_famille(res), classement(res), tmp_path)
+    for nom in ["par_instance.csv", "par_famille.csv", "classement.csv", "tableaux.md"]:
+        assert (tmp_path / nom).exists()
+    texte = (tmp_path / "tableaux.md").read_text(encoding="utf-8")
+    assert "Classement général" in texte
