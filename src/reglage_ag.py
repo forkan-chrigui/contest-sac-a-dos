@@ -186,11 +186,17 @@ def tracer_courbes(inst, reglage, optimum, algo=run,
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "complet"
 
-    chemins = sorted(Path("data").rglob("*.txt"))
+    # toutes les instances de data/ (on ignore les .csv, .md et .gitkeep)
+    chemins = sorted(p for p in Path("data").rglob("*")
+                     if p.is_file() and p.suffix not in (".csv", ".md")
+                     and p.name != ".gitkeep")
     instances = [read_instance(c) for c in chemins]
     if mode in ("rapide", "n100"):
         instances = [i for i in instances if i.n == 100]
     print(len(instances), "instances lues")
+    if not instances:
+        sys.exit("Aucune instance trouvee : lance la commande depuis la racine "
+                 "du depot (le dossier qui contient data/ et src/).")
 
     optimums = [optimum_dp(i) for i in instances]
     meilleur = regler_parametres(instances, optimums,
