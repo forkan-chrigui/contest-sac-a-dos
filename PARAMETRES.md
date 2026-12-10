@@ -13,6 +13,7 @@ Les noms des paramètres sont ceux passés au script avec --param NOM=VALEUR ; i
 | greedy_profit | 2 | aucun paramètre | Déterministe : 1 exécution par instance |
 | tabu | 2 | tenure=10, n_swaps=5, n_flips=20 | Valeurs par défaut du code, utilisées pour tous les résultats (choix de l'équipe 2) |
 | prob_local_search | 2 | prob=0.02, p_swap=0.0 | Valeurs par défaut du code, utilisées pour tous les résultats (choix de l'équipe 2) |
+| genetique | 3 | taille_pop=100, p_cx=0.9, p_mut=0.01 | Réglé sur les 10 instances de réglage n=100 (10 répétitions, seed = run_id) : écart moyen à l'optimum 0,020 % |
 
 ## Statut des algorithmes manquants
 
