@@ -15,6 +15,12 @@ Modes :
     det    : algorithme déterministe avec départ (une ligne par départ)
     ga     : algorithme génétique (x0 = None, 10 répétitions)
     greedy : glouton (x0 = None, une seule ligne par instance)
+
+Option --depart glouton : les modes single et det partent de la solution du
+glouton par ratio (un seul départ) au lieu de 5 solutions aléatoires. Cela permet
+de comparer à départ égal avec AG-3 et AG-4. Exemple :
+    python -m src.benchmark --algo src.tabu:run --name tabu_glouton --team 2 \
+        --mode single --depart glouton --out results/tabu_glouton.csv
 """
 import argparse
 import csv
@@ -23,6 +29,7 @@ import json
 import time
 from pathlib import Path
 
+from src.greedy import glouton_ratio
 from src.knapsack import gain, is_feasible, read_instance, starting_solutions
 
 COLONNES = [
@@ -104,7 +111,7 @@ def executer_une(fonction, inst, x0, seed, max_evals, params):
 def benchmark(fonction, chemins, optimums, *, team, algorithm, out_csv,
               variant="", mode="single", params=None, runs=10, starts=5,
               budget_factor=100, max_evals=None, start_seed=0,
-              out_history=None):
+              out_history=None, depart="aleatoire"):
     """Lance l'algorithme sur toutes les instances. Renvoie (nb_lignes, avertissements)."""
     params = params or {}
     instances = [read_instance(c) for c in chemins]
@@ -131,10 +138,16 @@ def benchmark(fonction, chemins, optimums, *, team, algorithm, out_csv,
             budget = max_evals if max_evals else budget_factor * inst.n
             departs = []
             if mode in ("single", "det"):
-                departs = starting_solutions(inst, starts, start_seed)
+                if depart == "glouton":
+                    # un seul départ : la solution du glouton par ratio
+                    # (le même départ que AG-3 et AG-4)
+                    departs = [glouton_ratio(inst)]
+                else:
+                    departs = starting_solutions(inst, starts, start_seed)
 
             historiques = []
-            for start_id, run_id, seed in plan_executions(mode, starts, runs):
+            nb_departs = 1 if depart == "glouton" else starts
+            for start_id, run_id, seed in plan_executions(mode, nb_departs, runs):
                 x0 = None if start_id is None else departs[start_id].copy()
                 resultat, avert = executer_une(fonction, inst, x0, seed,
                                                budget, params)
@@ -214,6 +227,9 @@ def main(argv=None):
     p.add_argument("--start-seed", type=int, default=0)
     p.add_argument("--out", default=None)
     p.add_argument("--history-dir", default="results/history")
+    p.add_argument("--depart", choices=["aleatoire", "glouton"], default="aleatoire",
+                   help="point de départ des algorithmes à solution unique "
+                        "(glouton : un seul départ, la solution du glouton par ratio)")
     a = p.parse_args(argv)
 
     sortie = a.out or (f"results/{a.name}__{a.variant}.csv" if a.variant
@@ -227,7 +243,8 @@ def main(argv=None):
         team=a.team, algorithm=a.name, variant=a.variant, mode=a.mode,
         params=lire_params(a.param), runs=a.runs, starts=a.starts,
         budget_factor=a.budget_factor, max_evals=a.max_evals,
-        start_seed=a.start_seed, out_csv=sortie, out_history=a.history_dir)
+        start_seed=a.start_seed, out_csv=sortie, out_history=a.history_dir,
+        depart=a.depart)
 
     print(f"{nb} lignes écrites dans {sortie}")
     if avert:
