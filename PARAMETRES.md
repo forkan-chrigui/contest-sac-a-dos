@@ -4,7 +4,7 @@ Valeurs utilisées pour tous les résultats officiels (reproductibilité).
 Protocole commun : max_evals = 100 x n, 10 répétitions (seed = run_id), 5 départs.
 Exceptions : les gloutons, déterministes et sans paramètre, sont exécutés une seule fois par instance ; la recherche locale simple est déterministe (1 exécution par départ) ; l'algorithme génétique n'a pas de départ imposé (start_id vide).
 
-Les valeurs ci-dessous sont soit les valeurs par défaut du code (choix des équipes), soit réglées sur les 20 instances de réglage ; aucune n'est ajustée sur le test aveugle.
+Les valeurs ci-dessous sont les valeurs par défaut du code (choix des équipes). Aucun réglage de paramètres n'est intégré dans les résultats officiels. Aucune valeur n'est ajustée sur le test aveugle.
 
 | Algorithme | Équipe | Paramètres | Justification |
 |---|---|---|---|
@@ -17,7 +17,7 @@ Les valeurs ci-dessous sont soit les valeurs par défaut du code (choix des équ
 | annealing (recuit simulé) | 2 | taux=0.1, Tf=1, schema=geometrique, voisinage=remplissage | Valeurs par défaut du code (choix de l'équipe 2) |
 | ga (AG-1 à AG-4) | 3 | pop_size=20, p_cross=0.8, p_mut=1.0 ; variante = initialisation, sélection, croisement | Valeurs par défaut du code (choix de l'équipe 3) ; les 4 variantes sont comparées entre elles |
 
-Une étude de réglage complémentaire, menée sur un AG de base, est disponible dans la PR #38 (non fusionnée).
+Une étude de réglage complémentaire, menée sur un AG provisoire, est disponible dans la PR #38 (non fusionnée, hors résultats officiels). La PR #41 (AG « debutant » de l'équipe 3) n'est pas non plus fusionnée et ne produit aucun résultat officiel.
 
 ## Statut des algorithmes
 
