@@ -1,7 +1,8 @@
 import numpy as np
 
+from src.ga import run
 from src.knapsack import Instance, is_feasible
-from src.reglage_ag import run, optimum_dp
+from src.reglage_ag import optimum_dp
 
 
 def petite_instance():
@@ -22,25 +23,29 @@ def test_optimum_dp():
 
 
 def test_budget_respecte():
-    inst = instance_moyenne()
-    res = run(inst, None, seed=0, max_evals=1000, taille_pop=20)
-    assert res["evaluations"] == 1000
+    res = run(instance_moyenne(), None, 0, 1000)
+    assert res["evaluations"] <= 1000
 
 
 def test_solution_admissible():
     inst = instance_moyenne()
-    res = run(inst, None, seed=1, max_evals=500, taille_pop=20)
+    res = run(inst, None, 1, 500)
     assert is_feasible(inst, res["best_x"])
 
 
 def test_reproductible():
     inst = instance_moyenne()
-    a = run(inst, None, seed=3, max_evals=500, taille_pop=20)
-    b = run(inst, None, seed=3, max_evals=500, taille_pop=20)
-    assert a["best_gain"] == b["best_gain"]
+    assert run(inst, None, 3, 500)["best_gain"] == run(inst, None, 3, 500)["best_gain"]
 
 
 def test_ne_depasse_pas_optimum():
     inst = instance_moyenne()
-    res = run(inst, None, seed=2, max_evals=1000, taille_pop=20)
-    assert res["best_gain"] <= optimum_dp(inst)
+    assert run(inst, None, 2, 1000)["best_gain"] <= optimum_dp(inst)
+
+
+def test_quatre_variantes():
+    inst = instance_moyenne()
+    for v in ("AG-1", "AG-2", "AG-3", "AG-4"):
+        res = run(inst, None, 0, 400, variant=v)
+        assert res["evaluations"] <= 400
+        assert is_feasible(inst, res["best_x"])

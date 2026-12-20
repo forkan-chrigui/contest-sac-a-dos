@@ -1,20 +1,20 @@
-"""Reglage des parametres de l'algorithme genetique (equipe 3, Bacem).
+"""Reglage des parametres de l'algorithme genetique de l'equipe (src/ga.py).
 
 Contenu :
-  - run(...)              : AG provisoire (tournoi + croisement 2 points + flip),
-                            meme interface que tabu.py. A remplacer par l'AG
-                            de l'equipe quand il sera dans main.
   - optimum_dp(inst)      : optimum exact par programmation dynamique
   - regler_parametres(..) : teste plusieurs reglages et garde le meilleur
-  - tracer_courbes(..)    : courbes meilleur gain / gain moyen par generation
+  - tracer_courbes(..)    : courbes d'evolution (meilleur gain, gain moyen si fourni)
 
 Lancer depuis la racine du depot :
-    python -m src.reglage_ag rapide   (n=100 seulement, 2 repetitions : ~1 min)
-    python -m src.reglage_ag n100     (n=100 seulement, 10 repetitions : ~6 min)
-    python -m src.reglage_ag          (toutes les instances, 10 repetitions : ~1 h)
+    python -m src.reglage_ag rapide   (n=100 seulement, 2 repetitions)
+    python -m src.reglage_ag n100     (n=100 seulement, 10 repetitions)
+    python -m src.reglage_ag          (toutes les instances, 10 repetitions)
+Ajouter la variante en dernier argument (defaut AG-3) :
+    python -m src.reglage_ag n100 AG-4
 """
+import inspect
+import itertools
 import sys
-import time
 from pathlib import Path
 
 import numpy as np
@@ -22,89 +22,19 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from src.knapsack import read_instance, random_solution, repair
+from src.knapsack import read_instance
+from src.ga import run as run_ga            # AG de l'equipe
 
+# Valeurs a essayer. Les NOMS sont ceux des parametres de src.ga.run.
+# Les valeurs par defaut du code (20, 0.8, 1.0) sont dans la grille pour
+# pouvoir comparer le reglage trouve aux valeurs par defaut.
+GRILLE = {
+    "pop_size": [20, 50, 100],
+    "p_cross": [0.6, 0.8, 0.95],
+    "p_mut": [0.1, 0.5, 1.0],
+}
+DEFAUTS = {"pop_size": 20, "p_cross": 0.8, "p_mut": 1.0}
 
-# ---------------------------------------------------------------
-# 1. AG PROVISOIRE (meme interface que tabu.py)
-# ---------------------------------------------------------------
-
-def run(inst, x0, seed, max_evals, taille_pop=50, p_cx=0.9, p_mut=0.01, k_tournoi=3):
-    """AG simple.
-
-    Budget : chaque individu evalue compte pour 1 evaluation (la population
-    de depart aussi, la reparation non). On s'arrete a max_evals.
-    Le nombre de generations n'est donc pas un parametre : il vient du budget.
-    x0 est ignore (l'AG n'a pas de depart impose).
-    """
-    debut = time.perf_counter()
-    rng = np.random.default_rng(seed)
-    n = inst.n
-
-    # ---- population de depart
-    taille = min(taille_pop, max_evals)
-    pop = np.array([random_solution(inst, rng) for _ in range(taille)])
-    gains = pop @ inst.p
-    evaluations = taille
-
-    best_gain = int(gains.max())
-    best_x = pop[gains.argmax()].copy()
-    temps_best = time.perf_counter() - debut
-    history = [(evaluations, best_gain)]           # (evaluations, meilleur gain)
-    history_mean = [(evaluations, float(gains.mean()))]
-
-    # ---- generations
-    while evaluations < max_evals:
-        nb_enfants = min(taille_pop, max_evals - evaluations)
-        enfants = []
-        for _ in range(nb_enfants):
-            # tournoi : on tire k individus, le meilleur devient parent (x2)
-            c1 = rng.integers(0, len(pop), size=k_tournoi)
-            c2 = rng.integers(0, len(pop), size=k_tournoi)
-            parent1 = pop[c1[gains[c1].argmax()]]
-            parent2 = pop[c2[gains[c2].argmax()]]
-
-            enfant = parent1.copy()
-            if rng.random() < p_cx:                # croisement 2 points
-                a, b = sorted(rng.choice(n, size=2, replace=False))
-                enfant[a:b] = parent2[a:b]
-            flip = rng.random(n) < p_mut           # mutation flip
-            enfant[flip] = 1 - enfant[flip]
-            enfants.append(repair(inst, enfant))   # reparation (equipe 1)
-
-        nouvelle_pop = np.array(enfants)
-        nouveaux_gains = nouvelle_pop @ inst.p
-        evaluations += nb_enfants
-
-        # elitisme : le meilleur de l'ancienne generation remplace le pire enfant
-        if nb_enfants == taille_pop:
-            pire = nouveaux_gains.argmin()
-            if gains.max() > nouveaux_gains[pire]:
-                nouvelle_pop[pire] = pop[gains.argmax()]
-                nouveaux_gains[pire] = gains.max()
-
-        pop, gains = nouvelle_pop, nouveaux_gains
-        if gains.max() > best_gain:
-            best_gain = int(gains.max())
-            best_x = pop[gains.argmax()].copy()
-            temps_best = time.perf_counter() - debut
-            history.append((evaluations, best_gain))
-        history_mean.append((evaluations, float(gains.mean())))
-
-    return {
-        "best_x": best_x,
-        "best_gain": best_gain,
-        "time_to_best_s": temps_best,
-        "time_total_s": time.perf_counter() - debut,
-        "evaluations": int(evaluations),
-        "history": history,
-        "history_mean": history_mean,              # en plus : pour les courbes
-    }
-
-
-# ---------------------------------------------------------------
-# 2. OPTIMUM EXACT (programmation dynamique)
-# ---------------------------------------------------------------
 
 def optimum_dp(inst):
     """dp[j] = meilleur gain avec un poids total <= j (objet par objet)."""
@@ -116,57 +46,68 @@ def optimum_dp(inst):
     return int(dp[inst.c])
 
 
-# ---------------------------------------------------------------
-# 3. LE TRAVAIL DE BACEM
-# ---------------------------------------------------------------
+def verifier_grille(algo, grille):
+    """Arrete le programme si un nom de la grille n'est pas un parametre de l'AG."""
+    params = inspect.signature(algo).parameters
+    if any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()):
+        return
+    acceptes = [nom for nom in params if nom not in ("inst", "x0", "seed", "max_evals")]
+    inconnus = [nom for nom in grille if nom not in params]
+    if inconnus:
+        sys.exit(f"Parametres inconnus dans GRILLE : {inconnus}\n"
+                 f"Parametres acceptes par l'AG : {acceptes}\n"
+                 "Corrige les noms dans GRILLE (en haut de src/reglage_ag.py).")
 
-def regler_parametres(instances, optimums, algo=run, nb_repetitions=10):
-    """Essaie plusieurs reglages et renvoie le meilleur (dictionnaire).
 
+def regler_parametres(instances, optimums, algo=run_ga, grille=GRILLE,
+                      fixes=None, nb_repetitions=10):
+    """Teste toutes les combinaisons de la grille et renvoie la meilleure.
+
+    fixes : parametres qu'on ne fait pas varier, par exemple {"variant": "AG-3"}.
     Regles de l'equipe 1 : budget 100 x n evaluations, 10 repetitions,
-    seed = run_id (0 a 9). Qualite d'un reglage = ecart moyen a l'optimum (%).
+    seed = run_id (0 a 9). Qualite = ecart moyen a l'optimum (%).
     """
-    tailles_pop = [20, 50, 100]
-    probas_croisement = [0.7, 0.9]
-    probas_mutation = [0.01, 0.02]
-
+    fixes = fixes or {}
+    verifier_grille(algo, {**grille, **fixes})
+    noms = list(grille)
     meilleur_reglage = None
     meilleur_ecart = float("inf")
+    ecart_defauts = None
 
-    for taille in tailles_pop:
-        for p_cx in probas_croisement:
-            for p_mut in probas_mutation:
-                ecarts = []
-                for inst, opt in zip(instances, optimums):
-                    for run_id in range(nb_repetitions):
-                        res = algo(inst, None, run_id, 100 * inst.n,
-                                   taille_pop=taille, p_cx=p_cx, p_mut=p_mut)
-                        ecarts.append(100 * (opt - res["best_gain"]) / opt)
-                ecart_moyen = sum(ecarts) / len(ecarts)
-                print(f"pop={taille} p_cx={p_cx} p_mut={p_mut} "
-                      f"-> ecart moyen {ecart_moyen:.3f} %", flush=True)
-                if ecart_moyen < meilleur_ecart:
-                    meilleur_ecart = ecart_moyen
-                    meilleur_reglage = {"taille_pop": taille, "p_cx": p_cx,
-                                        "p_mut": p_mut}
+    for valeurs in itertools.product(*grille.values()):
+        reglage = dict(zip(noms, valeurs))
+        ecarts = []
+        for inst, opt in zip(instances, optimums):
+            for run_id in range(nb_repetitions):
+                res = algo(inst, None, run_id, 100 * inst.n, **fixes, **reglage)
+                ecarts.append(100 * (opt - res["best_gain"]) / opt)
+        ecart_moyen = sum(ecarts) / len(ecarts)
+        print(reglage, f"-> ecart moyen {ecart_moyen:.3f} %", flush=True)
+        if reglage == DEFAUTS:
+            ecart_defauts = ecart_moyen
+        if ecart_moyen < meilleur_ecart:
+            meilleur_ecart = ecart_moyen
+            meilleur_reglage = reglage
 
     print("\nMeilleur reglage :", meilleur_reglage,
           f"(ecart moyen {meilleur_ecart:.3f} %)")
+    if ecart_defauts is not None:
+        print(f"Valeurs par defaut {DEFAUTS} : ecart moyen {ecart_defauts:.3f} %")
     print("Pour le CSV :", " ".join(f"--param {k}={v}"
-                                   for k, v in meilleur_reglage.items()))
+                                   for k, v in {**fixes, **meilleur_reglage}.items()))
     return meilleur_reglage
 
 
-def tracer_courbes(inst, reglage, optimum, algo=run,
+def tracer_courbes(inst, reglage, optimum, algo=run_ga, fixes=None,
                    fichier="results/courbes_ag.png"):
-    """Dessine le meilleur gain et le gain moyen au fil des evaluations."""
-    res = algo(inst, None, 0, 100 * inst.n, **reglage)
-    ev_b, g_b = zip(*res["history"])
-    ev_m, g_m = zip(*res["history_mean"])
-
+    """Courbe du meilleur gain (et du gain moyen si l'AG le fournit)."""
+    res = algo(inst, None, 0, 100 * inst.n, **(fixes or {}), **reglage)
     plt.figure(figsize=(8, 5))
-    plt.step(ev_b, g_b, where="post", label="Meilleur gain")
-    plt.plot(ev_m, g_m, label="Gain moyen")
+    ev, g = zip(*res["history"])
+    plt.step(ev, g, where="post", label="Meilleur gain")
+    if res.get("history_mean"):
+        ev_m, g_m = zip(*res["history_mean"])
+        plt.plot(ev_m, g_m, label="Gain moyen")
     plt.axhline(optimum, color="gray", linestyle="--", label="Optimum")
     plt.xlabel("Evaluations")
     plt.ylabel("Gain")
@@ -180,13 +121,12 @@ def tracer_courbes(inst, reglage, optimum, algo=run,
     print("Courbes enregistrees dans", fichier)
 
 
-# ---------------------------------------------------------------
-# 4. LANCEMENT
-# ---------------------------------------------------------------
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "complet"
+    variante = sys.argv[2] if len(sys.argv) > 2 else "AG-3"
+    fixes = {"variant": variante}
+    print("Variante de l'AG :", variante)
 
-    # toutes les instances de data/ (on ignore les .csv, .md et .gitkeep)
     chemins = sorted(p for p in Path("data").rglob("*")
                      if p.is_file() and p.suffix not in (".csv", ".md")
                      and p.name != ".gitkeep")
@@ -199,6 +139,6 @@ if __name__ == "__main__":
                  "du depot (le dossier qui contient data/ et src/).")
 
     optimums = [optimum_dp(i) for i in instances]
-    meilleur = regler_parametres(instances, optimums,
+    meilleur = regler_parametres(instances, optimums, fixes=fixes,
                                  nb_repetitions=2 if mode == "rapide" else 10)
-    tracer_courbes(instances[0], meilleur, optimums[0])
+    tracer_courbes(instances[0], meilleur, optimums[0], fixes=fixes)

@@ -19,7 +19,7 @@ Les valeurs ci-dessous sont les valeurs par défaut du code (choix des équipes)
 | prob_equipe2 (`src/recherche_probabiliste.py`) | 2 | prob=0.02 (départ aléatoire) ; prob=0.2 (départ glouton) | Étude de variation de prob (équipe 2) ; `results/prob_equipe2.csv` et `results/prob_equipe2_glouton.csv` |
 | ga (AG-1 à AG-4) | 3 | pop_size=20, p_cross=0.8, p_mut=1.0 ; variante = initialisation, sélection, croisement | Valeurs par défaut du code (choix de l'équipe 3) ; les 4 variantes sont comparées entre elles |
 
-Une étude de réglage complémentaire, menée sur un AG provisoire, est disponible dans la PR #38 (non fusionnée, hors résultats officiels). La PR #41 (AG « debutant » de l'équipe 3) n'est pas non plus fusionnée et ne produit aucun résultat officiel.
+Une étude de réglage complémentaire de l'AG (src/reglage_ag.py, src.ga:run, variante AG-3, 10 instances de 100 objets, 10 répétitions par instance) donne pop_size=100, p_cross=0.8, p_mut=1.0 (écart moyen à l'optimum inférieur à 0,001 %), contre 0,003 % avec les valeurs par défaut. L'écart est très faible : sur ces instances, les deux réglages atteignent presque toujours l'optimum. Ces valeurs n'ont pas servi aux résultats officiels. La PR #41 (AG « debutant » de l'équipe 3) n'est pas non plus fusionnée et ne produit aucun résultat officiel.
 
 ## Statut des algorithmes
 
