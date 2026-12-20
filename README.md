@@ -45,6 +45,12 @@ python -m src.benchmark --algo src.tabu:run --name tabu --team 2 --mode single -
 
 Modes disponibles : `single`, `det`, `ga`, `greedy`. Toutes les options sont décrites par `python -m src.benchmark --help`.
 
+Option `--depart glouton` : les modes `single` et `det` partent de la solution du glouton par ratio (un seul départ) au lieu de 5 solutions aléatoires. Cela permet de comparer à départ égal avec AG-3 et AG-4, qui partent déjà des gloutons.
+```
+python -m src.benchmark --algo src.tabu:run --name tabu_glouton --team 2 --mode single --depart glouton --out results/tabu_glouton.csv
+```
+Les résultats à départ glouton sont dans `results/*_glouton.csv`.
+
 ## Protocole expérimental
 
 - Budget : `max_evals = 100 × n` évaluations. Le point de départ compte dans le budget, la réparation ne compte pas.
@@ -74,14 +80,3 @@ Le test aveugle utilise des instances qui ne sont pas dans le dépôt, avec le c
 | Siwar Chaouachi | Solveur exact et optimums |
 | Fatma Trabelsi | Protocole, interface, test aveugle |
 | Nesrine Nefzi | Analyse, classement et synthèse |
-
-## Déclaration d'usage de l'IA
-
-Un assistant d'IA (Claude, d'Anthropic) a été utilisé par Forkan Chrigui pour : expliquer et dépanner les commandes Git et GitHub, relire et corriger du code Python (script de benchmark, programmation dynamique de contrôle, tests), rédiger de la documentation et des messages d'équipe, et vérifier la cohérence entre fichiers. Tout le code a été relu, exécuté et testé par les membres avant fusion. Chaque membre complète ci-dessous son propre usage.
-
-- Forkan : voir ci-dessus.
-- Arbia : à compléter.
-- Sarra : à compléter.
-- Siwar : à compléter (usage de l'IA déjà déclaré dans la PR n° 16).
-- Fatma : à compléter.
-- Nesrine : à compléter.

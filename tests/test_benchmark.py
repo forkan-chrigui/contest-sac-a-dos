@@ -163,3 +163,12 @@ def test_gain_superieur_a_l_optimum_signale(projet):
     _, avert = benchmark(algo_aleatoire, chemins, faux, team=2,
                          algorithm="factice", out_csv=sortie, mode="greedy")
     assert any("optimum" in a for a in avert)
+
+
+def test_depart_glouton_un_seul_depart(projet):
+    """Avec --depart glouton : 1 départ par instance (le glouton par ratio)."""
+    nb, avert, lignes = lancer(projet, algo_aleatoire, mode="single",
+                               runs=3, starts=5, depart="glouton")
+    assert nb == 2 * 1 * 3 == len(lignes)          # 2 instances, 1 départ, 3 répétitions
+    assert {l["start_id"] for l in lignes} == {"0"}
+    assert avert == []
