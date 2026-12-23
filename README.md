@@ -11,14 +11,19 @@ Projet d'optimisation combinatoire et métaheuristiques, 3GM PROD. Trois équipe
 | `data/` | Instances kplib (StronglyCorrelated, SubsetSum, n = 100 et 500) et `optimums.csv` |
 | `src/knapsack.py` | Socle commun : lecture des instances, gain, admissibilité, réparation, solutions de départ |
 | `src/benchmark.py` | Script qui lance un algorithme selon le protocole et écrit le CSV |
-| `src/exact_solver.py` | Calcul des optimums (PyKP sous limite de temps, programmation dynamique) |
+| `src/exact_solver.py`, `src/dp_check.py` | Calcul des optimums (PyKP sous limite de temps, programmation dynamique) et programme de contrôle |
+| `src/analyse.py`, `src/figures.py` | Analyse des résultats, tableaux et figures |
+| `src/greedy.py`, `src/recherche_locale.py`, `src/neighborhood.py` | Gloutons, recherche locale et voisinages |
+| `src/recuit_simule.py` | Recuit simulé |
+| `src/ga.py`, `src/ga_experiences.py`, `src/reglage_ag.py` | Algorithme génétique, expériences et réglage |
 | `src/tabu.py`, `src/prob_local_search.py` | Algorithmes de l'équipe 2 |
+| `src/recherche_tabou.py`, `src/recherche_probabiliste.py` | Versions de l'équipe 2 ajoutées à côté (résultats `tabu_equipe2`, `prob_equipe2`) |
 | `tests/` | Tests unitaires (pytest) |
 | `results/` | Résultats bruts (CSV) et historiques de convergence |
 | `INTERFACE.md` | Signature des algorithmes et format des résultats |
 | `PROTOCOLE.md` | Protocole expérimental |
 | `PARAMETRES.md` | Paramètres fixés de chaque algorithme |
-| PARAMETRES_RECUIT.md | Réglage du recuit simulé |
+| `PARAMETRES_RECUIT.md` | Réglage du recuit simulé |
 
 ## Installation
 
