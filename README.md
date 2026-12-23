@@ -18,6 +18,7 @@ Projet d'optimisation combinatoire et métaheuristiques, 3GM PROD. Trois équipe
 | `INTERFACE.md` | Signature des algorithmes et format des résultats |
 | `PROTOCOLE.md` | Protocole expérimental |
 | `PARAMETRES.md` | Paramètres fixés de chaque algorithme |
+| PARAMETRES_RECUIT.md | Réglage du recuit simulé |
 
 ## Installation
 
@@ -68,7 +69,11 @@ Les optimums sont dans `data/optimums.csv`. Le branch and bound de PyKP dépasse
 
 ## Test aveugle
 
-Le test aveugle utilise des instances qui ne sont pas dans le dépôt, avec le code gelé (tag `gel-code-v1`). Il est conduit par l'équipe 1.
+Le test aveugle utilise des instances qui ne sont pas dans le dépôt, avec le code gelé (tag gel-code-v1). Il est conduit par l'équipe 1. Il n'a pas été refait avec la version finale du code : les résultats des algorithmes génétiques ont ensuite été régénérés avec le code gelé au tag gel-code-v3.
+
+## Versions gelées
+
+Le code est gelé par des tags Git : gel-code-v1, gel-code-v2 et gel-code-v3. La version finale est gel-code-v3 : elle contient les résultats de l'algorithme génétique (AG-1 à AG-5) avec le nouveau code.
 
 ## Équipe 1
 
